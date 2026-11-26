@@ -1,2 +1,2 @@
-# core-line-mes
-A Java-based MES application that translates master production files into machine-specific CNC control files across multi-brand machining centers.
+# Core Line MES
+Core Line MES is a Java-based Manufacturing Execution System designed to automate CNC program generation across an entire production line. It parses a unified master file and translates it into native machining control files tailored to each machine's specific brand and interpreter language.
