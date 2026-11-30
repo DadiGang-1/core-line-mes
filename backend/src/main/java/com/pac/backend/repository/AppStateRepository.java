@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 import com.pac.backend.entity.AppState;
 
 @Repository 
-public interface AppStateRepository extends JpaRepository<AppState, Long>{
+public interface AppStateRepository extends JpaRepository<AppState, Byte>{
     @Modifying
     @Query("UPDATE AppState a SET a.counterValue = a.counterValue + 1 WHERE a.id = :id")
-    int incrementCounter(@Param("id") Long id);
+    int incrementCounter(@Param("id") Byte id);
 }

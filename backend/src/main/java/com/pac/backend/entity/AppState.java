@@ -10,14 +10,14 @@ import jakarta.persistence.Table;
 public class AppState {
     
     @Id 
-    private Long id;
+    private Byte id;
 
     @Column(name = "counter_value", nullable = false)
     private int counterValue;
 
     protected AppState() {}
 
-    public Long getId() {
+    public Byte getId() {
         return id;
     }
     public int getCounterValue() {

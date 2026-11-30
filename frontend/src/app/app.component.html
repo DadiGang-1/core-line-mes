@@ -1,21 +1,31 @@
 <main class="container">
-  <h1>Welcome to Tauri + Angular!</h1>
+  <h1>Compteur</h1>
 
-  <div class="row">
-    <a href="https://tauri.app" target="_blank">
-      <img src="/assets/tauri.svg" class="logo tauri" alt="Tauri logo" />
-    </a>
-    <a href="https://angular.io" target="_blank">
-      <img src="/assets/angular.svg" class="logo angular" alt="Angular logo" />
-    </a>
-  </div>
-  <p>Click on the logos to learn more about the frameworks</p>
+  @if (value() !== null) {
+    <p>Valeur : {{ value() }}</p>
+  } @else if (loading()) {
+    <p>Chargement...</p>
+  } @else {
+    <p>Valeur indisponible</p>
+  }
 
-  <form class="row" (submit)="greet($event, greetInput.value)">
-    <input #greetInput id="greet-input" placeholder="Enter a name..." />
-    <button type="submit">Greet</button>
-  </form>
-  <p>{{ greetingMessage() }}</p>
+  <button
+    type="button"
+    [disabled]="loading() || value() === null"
+    (click)="increment()"
+  >
+    +1
+  </button>
 
-  <router-outlet />
+  @if (loading()) {
+    <p>Mise à jour...</p>
+  }
+
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+
+  @if (value() === null && !loading()) {
+    <button type="button" (click)="loadValue()">Réessayer</button>
+  }
 </main>

@@ -7,7 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service 
 public class AppStateService {
-    
+    private static final byte COUNTER_ROW_ID = 1;
+
     private final AppStateRepository appStateRepository;
 
     public AppStateService(AppStateRepository appStateRepository) {
@@ -16,20 +17,20 @@ public class AppStateService {
 
     @Transactional 
     public int incrementValue() {
-        int updatedRows = appStateRepository.incrementCounter(1L);
+        int updatedRows = appStateRepository.incrementCounter(COUNTER_ROW_ID);
 
         if (updatedRows != 1) {
             throw new IllegalStateException("La ligne du compteur est absente.");
         }
 
-        return appStateRepository.findById(1L)
+        return appStateRepository.findById(COUNTER_ROW_ID)
                 .orElseThrow(() -> new IllegalStateException("La ligne du compteur est absente."))
                 .getCounterValue();
     }
 
     @Transactional(readOnly = true)
     public int getValue() {
-        return appStateRepository.findById(1L)
+        return appStateRepository.findById(COUNTER_ROW_ID)
             .orElseThrow(() -> new IllegalStateException("La ligne du compteur est absente."))
             .getCounterValue();
     }
