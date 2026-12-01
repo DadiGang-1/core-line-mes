@@ -13,4 +13,20 @@ public interface AppStateRepository extends JpaRepository<AppState, Byte>{
     @Modifying
     @Query("UPDATE AppState a SET a.counterValue = a.counterValue + 1 WHERE a.id = :id")
     int incrementCounter(@Param("id") Byte id);
+
+    @Modifying
+    @Query("UPDATE AppState a SET a.counterValue = a.counterValue - 1 WHERE a.id = :id")
+    int decrementCounter(@Param("id") Byte id);
+
+    @Modifying
+    @Query("UPDATE AppState a SET a.counterValue = 0 WHERE a.id = :id")
+    int resetCounter(@Param("id") Byte id);
+
+    @Modifying
+    @Query("UPDATE AppState a SET a.counterValue = a.counterValue + :value WHERE a.id = :id")
+    int addCounter(@Param("id") Byte id, @Param("value") int value);
+
+    @Modifying
+    @Query("UPDATE AppState a SET a.counterValue = a.counterValue - :value WHERE a.id = :id")
+    int subtractCounter(@Param("id") Byte id, @Param("value") int value);
 }

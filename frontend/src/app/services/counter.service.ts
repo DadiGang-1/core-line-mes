@@ -24,4 +24,32 @@ export class CounterService {
       {},
     );
   }
+
+  decrement(): Observable<CounterResponse> {
+    return this.http.post<CounterResponse>(
+      `${this.apiUrl}/decrement`,
+      {},
+    );
+  }
+
+  reset(): Observable<CounterResponse> {
+    return this.http.post<CounterResponse>(
+      `${this.apiUrl}/reset`,
+      {},
+    );
+  }
+
+  addCustomInput(value: number): Observable<CounterResponse> {
+    return this.http.post<CounterResponse>(
+      `${this.apiUrl}/add`,
+      {value},
+    );
+  }
+
+  subtractCustomInput(value: number): Observable<CounterResponse> {
+    return this.http.post<CounterResponse>(
+      `${this.apiUrl}/subtract`,
+      {value},
+    );
+  }
 }

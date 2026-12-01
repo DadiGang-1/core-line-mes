@@ -16,6 +16,39 @@
   >
     +1
   </button>
+<br>
+  <button
+    type="button"
+    [disabled]="loading() || value() === null"
+    (click)="decrement()"
+  >
+    -1
+  </button>
+<br>
+  <button
+    type="button"
+    [disabled]="loading() || value() === null"
+    (click)="reset()"
+  >
+    Reset
+  </button>
+<br>
+  <label for="customInput">Custom input</label>
+  <input #customInput id="customInput" type="number">
+  <button
+    type="button"
+    [disabled]="loading() || customInput.value === ''"
+    (click)="addCustomInput(customInput.valueAsNumber)"
+  >
+  Add
+  </button>
+  <button
+    type="button"
+    [disabled]="loading() || customInput.value === ''"
+    (click)="subtractCustomInput(customInput.valueAsNumber)"
+  >
+  Subtract
+  </button>
 
   @if (loading()) {
     <p>Mise à jour...</p>
