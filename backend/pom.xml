@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<sonar.organization>dadigang-1</sonar.organization>
+    	<sonar.projectKey>dadigang-1_core-line-mes_backend</sonar.projectKey>
 	</properties>
 	<dependencies>
 		<dependency>

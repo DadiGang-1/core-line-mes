@@ -86,11 +86,11 @@ export class AppComponent implements OnInit {
     });
   }
 
-  addCustomInput(value: number): void {
+  addValue(value: number): void {
     this.loading.set(true);
     this.error.set("");
 
-    this.counterService.addCustomInput(value).subscribe({
+    this.counterService.addValue(value).subscribe({
       next: (response) => {
         this.value.set(response.value);
         this.loading.set(false);
@@ -103,11 +103,11 @@ export class AppComponent implements OnInit {
     });
   }
 
-  subtractCustomInput(value: number): void {
+  subtractValue(value: number): void {
     this.loading.set(true);
     this.error.set("");
 
-    this.counterService.subtractCustomInput(value).subscribe({
+    this.counterService.subtractValue(value).subscribe({
       next: (response) => {
         this.value.set(response.value);
         this.loading.set(false);
@@ -118,5 +118,11 @@ export class AppComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  customValue = signal<number | null>(null);
+  
+  onCustomValueInput(rawValue: string): void {
+    this.customValue.set(rawValue === "" ? null : Number(rawValue));
   }
 }

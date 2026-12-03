@@ -39,14 +39,14 @@ export class CounterService {
     );
   }
 
-  addCustomInput(value: number): Observable<CounterResponse> {
+  addValue(value: number): Observable<CounterResponse> {
     return this.http.post<CounterResponse>(
       `${this.apiUrl}/add`,
       {value},
     );
   }
 
-  subtractCustomInput(value: number): Observable<CounterResponse> {
+  subtractValue(value: number): Observable<CounterResponse> {
     return this.http.post<CounterResponse>(
       `${this.apiUrl}/subtract`,
       {value},

@@ -40,14 +40,12 @@ public class AppStateController {
     }
 
     @PostMapping("/add")
-    public CounterResponse addValue(@RequestBody int value) {
-        System.out.println("Adding value: " + value); // Debugging line
-        return new CounterResponse(appStateService.addValue(value));
+    public CounterResponse addValue(@RequestBody CounterResponse request) {
+        return new CounterResponse(appStateService.addValue(request.value()));
     }
 
     @PostMapping("/subtract")
-    public CounterResponse subtractValue(@RequestBody int value) {
-        System.out.println("Subtracting value: " + value); // Debugging line
-        return new CounterResponse(appStateService.subtractValue(value));
+    public CounterResponse subtractValue(@RequestBody CounterResponse request) {
+        return new CounterResponse(appStateService.subtractValue(request.value()));
     }
 }

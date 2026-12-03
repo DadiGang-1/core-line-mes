@@ -34,18 +34,23 @@
   </button>
 <br>
   <label for="customInput">Custom input</label>
-  <input #customInput id="customInput" type="number">
+  <input 
+    #customInput 
+    id="customInput" 
+    type="number"
+    (input)="onCustomValueInput(customInput.value)"
+  >
   <button
     type="button"
-    [disabled]="loading() || customInput.value === ''"
-    (click)="addCustomInput(customInput.valueAsNumber)"
+    [disabled]="loading() || customInput.value === null"
+    (click)="addValue(customInput.valueAsNumber)"
   >
   Add
   </button>
   <button
     type="button"
-    [disabled]="loading() || customInput.value === ''"
-    (click)="subtractCustomInput(customInput.valueAsNumber)"
+    [disabled]="loading() || customInput.value === null"
+    (click)="subtractValue(customInput.valueAsNumber)"
   >
   Subtract
   </button>
