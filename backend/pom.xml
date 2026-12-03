@@ -11,7 +11,7 @@
 	<groupId>com.pac</groupId>
 	<artifactId>backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>backend</name>
+	<name>Core Line MES - Backend</name>
 	<description/>
 	<url/>
 	<licenses>
