@@ -40,7 +40,7 @@ This is a relational schema proposal based on the entities and relationships in 
 ### Table: machine_directory_config
 - `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
 - `machine_id`: BIGINT UNSIGNED, Foreign Key to `machine.id`, Unique, Not Null
-- `watch_directory`: VARCHAR(1024), Not Null
+- `watch_directory`: VARCHAR(1024), Nullable; when absent, no watcher is started for the machine
 - `generation_directory`: VARCHAR(1024), Not Null
 - `enabled`: BOOLEAN, Not Null, Default `TRUE`
 - `last_scan_at`: DATETIME(6), Nullable
@@ -61,17 +61,18 @@ This is a relational schema proposal based on the entities and relationships in 
 - Unique constraint: (`format_key`, `version`)
 
 Each format version is immutable. Create a new row for a format change so existing jobs can continue to reference the exact version used.
+`format_key` identifies the logical format across versions; `handler_key` selects a Java handler and may be shared by multiple format rows. `handler_version` records the handler version expected by the configuration. The application must resolve `handler_key` through its registered handlers, not load arbitrary classes from the database.
 
 ### Table: machine_batch
 - `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
 - `machine_id`: BIGINT UNSIGNED, Foreign Key to `machine.id`, Not Null
 - `batch_code`: VARCHAR(100), Not Null
-- `status`: VARCHAR(20), Not Null
+- `status`: VARCHAR(20), Not Null; one of `RUNNING`, `PAUSED`, `STOPPED`, or `CLOSED`
 - `opened_at`: DATETIME(6), Not Null
 - `closed_at`: DATETIME(6), Nullable
 - `updated_at`: DATETIME(6), Not Null
 
-Keep closed batches as history. Enforce that a machine has at most one active batch in the application or with a database mechanism appropriate to the chosen MySQL version.
+Set `opened_at` when a batch is created and refresh it each time its status transitions to `RUNNING`. Keep closed batches as history. Enforce that a machine has at most one active batch in the application or with a database mechanism appropriate to the chosen MySQL version.
 
 ### Table: file_processing_job
 - `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
