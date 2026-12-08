@@ -1,7 +1,9 @@
 package com.pac.backend.entity;
 
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -68,8 +70,8 @@ public class ConversionFormat {
     private String handlerVersion;
 
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "settings_json")
-    private Map<String, Object> settingsJson;
+    @Column(name = "settings_json", nullable = false)
+    private Map<String, Object> settingsJson = new HashMap<>();
 
     @Column(name = "enabled", nullable = false)
     private boolean enabled = true;
@@ -129,7 +131,7 @@ public class ConversionFormat {
     }
 
     public void setSettingsJson(Map<String, Object> settingsJson) {
-        this.settingsJson = settingsJson;
+        this.settingsJson = Objects.requireNonNull(settingsJson, "settingsJson");
     }
 
     public void setVersion(int version) {

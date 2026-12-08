@@ -43,13 +43,13 @@ public class MachineBatch {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private Status status = Status.RUNNING;
+    private Status status = Status.PAUSED;
 
-    @Column(name = "opened_at", nullable = false)
+    @Column(name = "opened_at")
     private Instant openedAt;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+    @Column(name = "closed_at")
+    private Instant closedAt;
 
     @Column(name = "updated_at", nullable = false) 
     private Instant updatedAt;
@@ -71,27 +71,24 @@ public class MachineBatch {
         updatedAt = now;
     }
 
-    @PrePersist
-    public void onCreation() {
+    private void closeStatus() {
         Instant now = Instant.now();
-        createdAt = now;
-        if (openedAt == null) {
-            openedAt = now;
-        }
+        closedAt = now;
         updatedAt = now;
+    }
+
+    @PrePersist
+    public void initializeUpdatedAt() {
+        updatedAt = Instant.now();
     }
 
     @PreUpdate
     public void onUpdate() {
-        Instant now = Instant.now();
-        updatedAt = now;
+        updatedAt = Instant.now();
     }
 
     public Long getBatchNumber() {
         return batchNumber;
-    }
-    public Instant getCreatedAt() {
-        return createdAt;
     }
     public Long getId() {
         return id;
@@ -102,6 +99,9 @@ public class MachineBatch {
     public Instant getOpenedAt() {
         return openedAt;
     }
+    public Instant getClosedAt() {
+        return closedAt;
+    }
     public Status getStatus() {
         return status;
     }
@@ -110,6 +110,9 @@ public class MachineBatch {
     }
     public void setBatchNumber(Long batchNumber) {
         this.batchNumber = batchNumber;
+    }
+    public void setClosedAt(Instant closedAt) {
+        this.closedAt = closedAt;
     }
     public void setMachine(Machine machine) {
         this.machine = machine;
@@ -124,6 +127,9 @@ public class MachineBatch {
         Objects.requireNonNull(status, "status");
         if (this.status != Status.RUNNING && status == Status.RUNNING) {
             openStatus();
+        }
+        if (this.status != Status.CLOSED && status == Status.CLOSED) {
+            closeStatus();
         }
         this.status = status;
     }

@@ -1,84 +1,76 @@
 # MySQL Database Design
 
-This is a relational schema proposal based on the entities and relationships in [schema-architecture.md](./schema-architecture.md). It uses normalized tables, primary and foreign keys, and an ER diagram. Fields whose types or business rules are not defined in the architecture are marked for confirmation rather than treated as settled requirements.
+This document records the Java entity mappings as the source of truth for tables that already have entities. Tables without corresponding entities remain proposals for later implementation.
 
 ## Tables
 
 ### Table: production_site
-- `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
+- `id`: BIGINT, Primary Key, Auto Increment
 - `name`: VARCHAR(150), Not Null
 - `address`: VARCHAR(255), Nullable
-- `enabled`: BOOLEAN, Not Null, Default `TRUE`
+- `enabled`: BOOLEAN, Not Null; initialized to `TRUE` in Java
 - `created_at`: DATETIME(6), Not Null
 - `updated_at`: DATETIME(6), Not Null
 
 ### Table: machine
-- `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
-- `production_site_id`: BIGINT UNSIGNED, Foreign Key to `production_site.id`, Not Null
-- `conversion_format_id`: BIGINT UNSIGNED, Foreign Key to `conversion_format.id`, Not Null
+- `id`: BIGINT, Primary Key, Auto Increment
+- `production_site_id`: BIGINT, Foreign Key to `production_site.id`, Not Null
+- `conversion_format_id`: BIGINT, Foreign Key to `conversion_format.id`, Nullable
 - `name`: VARCHAR(150), Not Null
-- `initial_batch_code`: VARCHAR(100), Nullable; provisioning value only if needed
-- `enabled`: BOOLEAN, Not Null, Default `TRUE`
+- `initial_batch_number`: BIGINT, Not Null; initialized to `0` in Java and constrained to non-negative values by Java validation
+- `enabled`: BOOLEAN, Not Null; initialized to `TRUE` in Java
 - `created_at`: DATETIME(6), Not Null
 - `updated_at`: DATETIME(6), Not Null
 
 ### Table: machine_rotation_config
-- `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
-- `machine_id`: BIGINT UNSIGNED, Foreign Key to `machine.id`, Unique, Not Null
-- `traverse`: Type and unit to confirm
-- `meneau`: Type and unit to confirm
-- `side_3`: Type and unit to confirm
-- `side_4`: Type and unit to confirm
-- `f1`: Type and unit to confirm
-- `f2`: Type and unit to confirm
-- `f4`: Type and unit to confirm
-- `output_code`: Type and allowed values to confirm
-- `processing_condition`: Type and allowed values to confirm
-
-> The architecture does not define whether these configuration values are required, nullable, numeric, or textual. Confirm their units, formats, and allowed ranges before choosing MySQL column types and nullability.
+- `id`: BIGINT, Primary Key, Auto Increment
+- `machine_id`: BIGINT, Foreign Key to `machine.id`, Not Null; not unique
+- `traverse`, `meneau`, `side_3`, `side_4`, `f1`, `f2`, `f4`: BOOLEAN, Nullable; initialized to `FALSE` in Java
+- `output_code`: VARCHAR(5), Nullable
+- `processing_condition`: VARCHAR(7), Nullable
 
 ### Table: machine_directory_config
-- `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
-- `machine_id`: BIGINT UNSIGNED, Foreign Key to `machine.id`, Unique, Not Null
-- `watch_directory`: VARCHAR(1024), Nullable; when absent, no watcher is started for the machine
-- `generation_directory`: VARCHAR(1024), Not Null
-- `enabled`: BOOLEAN, Not Null, Default `TRUE`
+- `id`: BIGINT, Primary Key, Auto Increment
+- `machine_id`: BIGINT, Foreign Key to `machine.id`, Unique, Not Null
+- `watch_directory`: VARCHAR(1024), Nullable
+- `generation_directory`: VARCHAR(1024), Nullable
+- `enabled`: BOOLEAN, Not Null; initialized to `TRUE` in Java
 - `last_scan_at`: DATETIME(6), Nullable
 - `updated_at`: DATETIME(6), Not Null
 
 ### Table: conversion_format
-- `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
+- `id`: BIGINT, Primary Key, Auto Increment
 - `format_key`: VARCHAR(100), Not Null
 - `name`: VARCHAR(150), Not Null
-- `version`: INT UNSIGNED, Not Null
+- `version`: INT, Not Null; constrained to at least `1` by Java validation
 - `input_extension`: VARCHAR(20), Not Null
 - `output_extension`: VARCHAR(20), Not Null
 - `handler_key`: VARCHAR(150), Not Null
 - `handler_version`: VARCHAR(50), Not Null
-- `settings_json`: JSON, Nullable
-- `enabled`: BOOLEAN, Not Null, Default `TRUE`
+- `settings_json`: JSON, Not Null; initialized to an empty object (`{}`) in Java, not a database default
+- `enabled`: BOOLEAN, Not Null; initialized to `TRUE` in Java
 - `created_at`: DATETIME(6), Not Null
 - Unique constraint: (`format_key`, `version`)
 
-Each format version is immutable. Create a new row for a format change so existing jobs can continue to reference the exact version used.
+The entity exposes setters for format fields, so immutability is not enforced by the current model. If jobs need reproducible historical formats, the application should avoid changing rows already referenced by jobs or introduce an explicit versioning policy.
 `format_key` identifies the logical format across versions; `handler_key` selects a Java handler and may be shared by multiple format rows. `handler_version` records the handler version expected by the configuration. The application must resolve `handler_key` through its registered handlers, not load arbitrary classes from the database.
 
 ### Table: machine_batch
-- `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
-- `machine_id`: BIGINT UNSIGNED, Foreign Key to `machine.id`, Not Null
-- `batch_code`: VARCHAR(100), Not Null
+- `id`: BIGINT, Primary Key, Auto Increment
+- `machine_id`: BIGINT, Foreign Key to `machine.id`, Not Null
+- `batch_number`: BIGINT, Nullable; initialized to `0` in Java and constrained to non-negative values by Java validation
 - `status`: VARCHAR(20), Not Null; one of `RUNNING`, `PAUSED`, `STOPPED`, or `CLOSED`
-- `opened_at`: DATETIME(6), Not Null
-- `closed_at`: DATETIME(6), Nullable
+- `opened_at`: DATETIME(6), Nullable; set when status changes to `RUNNING`
+- `closed_at`: DATETIME(6), Nullable; set when status changes to `CLOSED`
 - `updated_at`: DATETIME(6), Not Null
 
-Set `opened_at` when a batch is created and refresh it each time its status transitions to `RUNNING`. Keep closed batches as history. Enforce that a machine has at most one active batch in the application or with a database mechanism appropriate to the chosen MySQL version.
+The Java default status is `PAUSED`. `opened_at` remains `NULL` until the batch transitions to `RUNNING`, and `closed_at` remains `NULL` until it transitions to `CLOSED`. The entity has no `created_at` column and does not enforce that only one batch per machine can be active.
 
 ### Table: file_processing_job
 - `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
-- `machine_id`: BIGINT UNSIGNED, Foreign Key to `machine.id`, Not Null
-- `batch_id`: BIGINT UNSIGNED, Foreign Key to `machine_batch.id`, Nullable
-- `conversion_format_id`: BIGINT UNSIGNED, Foreign Key to `conversion_format.id`, Not Null
+- `machine_id`: BIGINT, Foreign Key to `machine.id`, Not Null
+- `batch_id`: BIGINT, Foreign Key to `machine_batch.id`, Nullable
+- `conversion_format_id`: BIGINT, Foreign Key to `conversion_format.id`, Not Null
 - `source_path`: VARCHAR(1024), Not Null
 - `source_fingerprint`: VARCHAR(255), Not Null
 - `idempotency_key`: VARCHAR(255), Unique, Not Null
@@ -91,7 +83,7 @@ Set `opened_at` when a batch is created and refresh it each time its status tran
 - `completed_at`: DATETIME(6), Nullable
 - `error_summary`: TEXT, Nullable
 
-Suggested statuses are `QUEUED`, `PROCESSING`, `SUCCEEDED`, and `FAILED`. Define the fingerprint algorithm and idempotency-key format in the application contract; include the conversion-format version in the key when intentional reprocessing with a new version must be possible.
+This table is a proposal; no Java entity exists yet. Suggested statuses are `QUEUED`, `PROCESSING`, `SUCCEEDED`, and `FAILED`. Define the fingerprint algorithm and idempotency-key format in the application contract; include the conversion-format version in the key when intentional reprocessing with a new version must be possible.
 
 ### Table: file_processing_event (optional)
 - `id`: BIGINT UNSIGNED, Primary Key, Auto Increment
@@ -109,23 +101,23 @@ The architecture names `fiche`, `color`, `profile`, and `hardware` as fixed refe
 ## Relationships and indexes
 
 - One `production_site` has many `machine` rows.
-- Each `machine` references one `conversion_format` version and can have many `machine_batch` rows over time.
-- Each machine has at most one current `machine_rotation_config` and one `machine_directory_config` under the proposed unique `machine_id` constraints.
+- Each `machine` belongs to one `production_site`, may reference zero or one `conversion_format` version, and can have many `machine_batch` rows over time.
+- A machine can have many `machine_rotation_config` rows; `machine_id` is not unique in that table. Each machine has at most one `machine_directory_config` because its `machine_id` is unique.
 - A `machine_batch` can have many `file_processing_job` rows; a job may have no batch if it has not yet been associated with the active batch.
 - A `conversion_format` version can be referenced by many machines and jobs.
 - A `file_processing_job` can have many `file_processing_event` rows if the optional event table is used.
 - Add indexes to foreign-key columns and to fields used to claim/search jobs, such as `status` and `created_at`. Keep the unique constraints shown above.
 
-The schema is a conventional starting point for this file-processing workflow: a normalized relational model with explicit ownership, durable jobs, and a traceable format version. It is not yet a final physical schema because the rotation-field types, catalog structure, batch-code rules, and exact uniqueness rules still need confirmation.
+The tables with Java entities reflect their current mappings. The file-processing tables and reference catalogs remain proposed because they do not yet have corresponding entity classes.
 
-In the diagram, rotation settings are shown as generic strings only to keep the relationships visible; their actual types remain to be confirmed. The catalog entities are placeholders because their columns are not specified in the architecture.
+Rotation-field types and string lengths reflect the Java entities; the business meaning and valid combinations of those fields still need confirmation. The catalog tables remain placeholders because their columns are not specified.
 
 <!-- mermaid-checked: every attribute is `<type> <name> [<key>] ["<description>"]` with at most one of PK/FK/UK, no \n in descriptions, no {} in descriptions, every relationship label is double-quoted -->
 ```mermaid
 erDiagram
   PRODUCTION_SITE ||--o{ MACHINE : "contains"
-  CONVERSION_FORMAT ||--o{ MACHINE : "selected by"
-  MACHINE ||--o| MACHINE_ROTATION_CONFIG : "has rotation settings"
+  CONVERSION_FORMAT o|--o{ MACHINE : "selected by"
+  MACHINE ||--o{ MACHINE_ROTATION_CONFIG : "has rotation settings"
   MACHINE ||--o| MACHINE_DIRECTORY_CONFIG : "has directory settings"
   MACHINE ||--o{ MACHINE_BATCH : "has batches"
   MACHINE ||--o{ FILE_PROCESSING_JOB : "owns jobs"
@@ -145,7 +137,7 @@ erDiagram
     bigint production_site_id FK
     bigint conversion_format_id FK
     string name
-    string initial_batch_code
+    bigint initial_batch_number
     boolean enabled
     datetime created_at
     datetime updated_at
@@ -153,13 +145,13 @@ erDiagram
   MACHINE_ROTATION_CONFIG {
     bigint id PK
     bigint machine_id FK
-    string traverse
-    string meneau
-    string side_3
-    string side_4
-    string f1
-    string f2
-    string f4
+    boolean traverse
+    boolean meneau
+    boolean side_3
+    boolean side_4
+    boolean f1
+    boolean f2
+    boolean f4
     string output_code
     string processing_condition
   }
@@ -188,7 +180,7 @@ erDiagram
   MACHINE_BATCH {
     bigint id PK
     bigint machine_id FK
-    string batch_code
+    bigint batch_number
     string status
     datetime opened_at
     datetime closed_at

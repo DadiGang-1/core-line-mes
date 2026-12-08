@@ -78,35 +78,37 @@ Suggested use-case API operations:
 
 1. The monitor loads enabled machine directory settings and conversion formats from MySQL.
 2. A file-system event or periodic reconciliation scan finds candidate files. The monitor filters by the selected format's input extension and waits until the file is stable before queuing it.
-3. A durable job record is created with the exact immutable conversion-format version. A worker claims the job, associates it with the machine's active batch, and selects the implementation using the format's `handler_key`.
+3. A durable job record is created with the selected conversion-format row and version. A worker claims the job, associates it with the machine's active batch, and selects the implementation using the format's `handler_key`. Reproducibility requires an explicit policy that prevents changing formats already referenced by jobs; the current entity does not enforce immutability.
 4. The selected Java handler reads the source file and required reference data, applies the business transformation, and returns generated content.
 5. The output writer writes to the configured generation directory, preferably through a temporary file followed by an atomic move.
 6. The job and batch history record success or failure, timestamps, output path, and an error summary. Failed jobs can be retried or inspected without losing their history.
 
 ## Proposed Relational Data Model
 
+Tables with Java entity classes reflect their current mappings below. The file-processing tables and reference catalogs remain proposed until their entity classes are created.
+
 | Table | Main fields and relationships |
 |---|---|
 | `production_site` | `id`, `name`, `address`, `created_at`, `updated_at`, `enabled` |
-| `machine` | `id`, `production_site_id` FK, `name`, `conversion_format_id` FK, optional `initial_batch_code`, `created_at`, `updated_at`, `enabled` |
-| `machine_rotation_config` | `id`, unique `machine_id` FK, `traverse`, `meneau`, `side_3`, `side_4`, `f1`, `f2`, `f4`, `output_code`, `processing_condition` |
-| `machine_directory_config` | `id`, unique `machine_id` FK, `watch_directory`, `generation_directory`, `enabled`, `last_scan_at`, `updated_at` |
-| `conversion_format` | One immutable row per format version: `id`, `format_key`, `name`, `version`, `input_extension`, `output_extension`, `handler_key`, `handler_version`, `settings_json`, `enabled`, `created_at`; unique `format_key` and `version` together |
-| `machine_batch` | `id`, `machine_id` FK, `batch_code`, `status`, `opened_at`, `closed_at`, `updated_at`; retain closed rows as history |
-| `file_processing_job` | `id`, `machine_id` FK, optional `batch_id` FK, `conversion_format_id` FK to the exact immutable version, source path and fingerprint, output path, status, attempt count, timestamps, error summary |
+| `machine` | `id`, required `production_site_id` FK, nullable `conversion_format_id` FK, `name`, `initial_batch_number` (BIGINT, not null, Java default `0`, non-negative Java validation), `created_at`, `updated_at`, `enabled` (Java default `true`) |
+| `machine_rotation_config` | `id`, non-unique required `machine_id` FK, nullable Boolean fields `traverse`, `meneau`, `side_3`, `side_4`, `f1`, `f2`, `f4` (Java defaults `false`), nullable `output_code` (VARCHAR(5)), nullable `processing_condition` (VARCHAR(7)) |
+| `machine_directory_config` | `id`, unique required `machine_id` FK, nullable `watch_directory` and `generation_directory` (VARCHAR(1024)), `enabled` (Java default `true`), nullable `last_scan_at`, required `updated_at` |
+| `conversion_format` | One row per format version: `id`, `format_key`, `name`, `version` (positive Java validation), `input_extension`, `output_extension`, `handler_key`, `handler_version`, required `settings_json` (Java default `{}`), `enabled` (Java default `true`), `created_at`; unique `format_key` and `version` together |
+| `machine_batch` | `id`, required `machine_id` FK, nullable `batch_number` (Java default `0`, non-negative Java validation), `status` (Java default `PAUSED`), nullable `opened_at` (set when status becomes `RUNNING`), nullable `closed_at` (set when status becomes `CLOSED`), `updated_at`; the entity has no `created_at` |
+| `file_processing_job` | `id`, `machine_id` FK, optional `batch_id` FK, `conversion_format_id` FK to the selected format row and version, source path and fingerprint, output path, status, attempt count, timestamps, error summary |
 | `file_processing_event` | Optional append-only audit events: `id`, `job_id` FK, event type, timestamp, details |
 | Resource catalogs | Fixed reference tables such as `fiche`, `color`, `profile`, and `hardware`, with relationships added when business rules are defined |
 
 ### Relationships and constraints
 
 - One production site has many machines. A machine belongs to one site.
-- A machine has one active directory configuration and one rotation configuration; each can be versioned later if operators need configuration history.
-- A machine selects an exact conversion-format version. Store the accepted input extension on that immutable format row, not redundantly on every machine. A format edit creates a new row and version; machines can be moved to it deliberately, and jobs retain the exact format row used.
-- A machine can have many batches over time, but only one batch should be active at once. The active batch is the current lot; closed batches provide the machine's lot history.
-- A batch can contain many file-processing jobs. Each job records the machine, batch, source file, selected conversion format version, result, and timestamps. Suggested states are `QUEUED`, `PROCESSING`, `SUCCEEDED`, and `FAILED`.
+- A machine has at most one directory configuration, but may have many rotation configuration rows. The rotation relation is many-to-one from configuration to machine; `machine_id` is not unique there.
+- A machine may have no conversion format, or reference one exact conversion-format row. The entity permits changing a format row; immutable version history is not enforced by the current model. If jobs need reproducible historical formats, enforce a versioning policy before jobs are implemented.
+- A machine can have many batches over time. The entity does not enforce that only one batch per machine can be active; add that business rule in application logic or the database if required.
+- A batch can contain many file-processing jobs. Each job records the machine, batch, source file, selected conversion format version, result, and timestamps. Suggested states are `QUEUED`, `PROCESSING`, `SUCCEEDED`, and `FAILED`. These job records are proposed and have no entity mappings yet.
 - Use a stable file fingerprint and a job idempotency key to prevent duplicate processing. Define the key so that intentional reprocessing with a new format version remains possible.
 
-The storage types for the rotation values and the exact relationships between fixed catalogs and conversion handlers still need business definitions. They should not be guessed from the field names alone.
+The Java entities define rotation-field types and string lengths. The business meaning and valid combinations of those fields, plus the relationships between fixed catalogs and conversion handlers, still need confirmation.
 
 ## Business Conversion Routing
 
@@ -125,7 +127,7 @@ This keeps business code in the application, makes configuration data non-execut
 - Start with a MySQL-backed queue and idempotent jobs. Add leases or equivalent claims for workers, bounded retries, and recovery of jobs left in `PROCESSING` after a crash. Introduce a message broker only when measured volume or deployment needs justify it.
 - If an API request starts a long-running conversion, return `202 Accepted` with a job identifier; provide a status endpoint rather than keeping the HTTP request open. Directory discovery should enqueue work through the same job pipeline.
 - Store directory paths and metadata in MySQL, not file contents. Validate that configured paths are accessible and confined to approved roots, and write generated files atomically.
-- Store extensions in a normalized form, such as lowercase without the leading dot. Store rotation values in typed columns once their units and allowed ranges are defined.
+- The entity validation requires extensions to start with a dot and allows uppercase characters. Use lowercase consistently as an application convention (for example, `.lot`). Store rotation values using the types in the Java entity; confirm their business meaning and valid combinations.
 
 ## Scalability and Reliability
 
@@ -140,7 +142,7 @@ This keeps business code in the application, makes configuration data non-execut
 
 - Where will the monitoring worker run: on the desktop, on a central server, or on a host with mounted production shares?
 - How is a lot assigned to a file: entered by an operator, read from the filename, or derived from another source?
-- What are the types and valid ranges for the rotation fields?
+- What are the valid combinations and business meanings of the rotation fields?
 - What output naming and overwrite policy should apply when a generated filename already exists?
 - Which fixed catalogs are global, and which are specific to a site, machine, or conversion format?
 - What authentication and user permissions are required for creating sites, machines, and directory configurations?

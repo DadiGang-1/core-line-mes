@@ -29,8 +29,8 @@ public class Machine {
     @JoinColumn(name = "production_site_id", nullable = false)
     private ProductionSite productionSite;
     
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "conversion_format_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "conversion_format_id", nullable = true)
     private ConversionFormat conversionFormat;
 
     @Column(name = "name", nullable = false, length = 150)
