@@ -1,16 +1,71 @@
-import { Component, OnInit, signal } from "@angular/core";
-import { CounterService } from "./services/counter.service";
+import { Component, computed, OnInit, signal } from "@angular/core";
+import { CounterService } from "./core/services/counter.service";
+import { FormGroup, FormControl, ReactiveFormsModule, Validators, FormsModule } from "@angular/forms";
+import { ProductionSiteList } from "./production_sites/production-site-list/production-site-list";
 
 @Component({
   selector: "app-root",
   templateUrl: "./app.component.html",
   styleUrl: "./app.component.css",
+  imports: [ReactiveFormsModule, FormsModule, ProductionSiteList]
 })
 
 export class AppComponent implements OnInit {
   value = signal<number | null>(null);
   loading = signal(false);
   error = signal("");
+
+
+  price = signal(10);
+  quantity = signal(1);
+  total = computed(() => this.price() * this.quantity());
+
+
+
+  message = "Pilotage des centres d'usinages";
+  
+  machineForm = new FormGroup({
+    machineName: new FormControl("", {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+    machineProtocol: new FormControl("", {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  })
+
+  machines = [
+    {id: 1, name: 'FAZ_IV', protocol: "lot-wel-v1"},
+    {id: 2, name: 'GRAF', protocol: "lot-lot-v3"},
+    {id: 3, name: 'MVR', protocol: "lot-lot-v1"}
+  ]
+
+  onSubmit(): void {
+    if (this.machineForm.valid) {
+      const { machineName, machineProtocol } = this.machineForm.getRawValue();
+      this.addMachine( machineName, machineProtocol);
+      this.machineForm.reset;
+    }
+  }
+
+  addMachine(name:string, protocol:string): void {
+
+    const newId = this.machines.length > 0 
+      ? Math.max(...this.machines.map(m => m.id)) + 1 
+      : 1;
+    const newMachine = {id: newId, name, protocol};
+
+    this.machines.push(newMachine);
+  }
+
+
+
+
+
+
+
+
 
   constructor(private readonly counterService: CounterService) {}
 

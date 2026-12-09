@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -32,6 +33,12 @@ public class Machine {
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "conversion_format_id", nullable = true)
     private ConversionFormat conversionFormat;
+
+    @OneToOne(mappedBy = "machine", fetch = FetchType.LAZY)
+    private MachineBatch machineBatch;
+
+    @OneToOne(mappedBy = "machine", fetch = FetchType.LAZY)
+    private MachineDirectoryConfig machineDirectoryConfig;
 
     @Column(name = "name", nullable = false, length = 150)
     @Size(max=150)
@@ -90,6 +97,12 @@ public class Machine {
     }
     public Long getId() {
         return id;
+    }
+    public MachineBatch getMachineBatch() {
+        return machineBatch;
+    }
+    public MachineDirectoryConfig getMachineDirectoryConfig() {
+        return machineDirectoryConfig;
     }
     public long getInitialBatchNumber() {
         return initialBatchNumber;
