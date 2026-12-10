@@ -9,5 +9,6 @@ import java.util.List;
 
 @Repository
 public interface ProductionSiteRepository extends JpaRepository<ProductionSite, Long> {
+    //List<ProductionSite> findAll();
     List<ProductionSite> findAllByOrderByNameAsc();
 }

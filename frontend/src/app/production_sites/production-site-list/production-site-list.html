@@ -1,1 +1,28 @@
 <p>production-site-list works!</p>
+
+<h2>API Reponse</h2>
+
+@if (loading()) {
+    <p>Chargement...</p>
+}
+
+@if (error()) {
+    <p>{{ error() }}</p>
+}
+
+@for (ps of productionSiteList(); track ps.id) {
+    <div>
+        <div>{{ps.name}} <button>Paramètre</button></div>
+        @for (machine of ps.machines; track machine.id) {
+            <div>   
+                {{ machine.name }} 
+                @if (machine.conversionFormatResponse) {
+                    [{{ machine.conversionFormatResponse.outputExtension }}]
+                }
+                @if (machine.machineBatchResponse) {
+                    : {{ machine.machineBatchResponse.batchNumber }}
+                }
+            </div>
+        }
+    </div>
+}

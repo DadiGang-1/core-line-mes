@@ -35,7 +35,9 @@ public class ProductionSiteService {
 
     @Transactional(readOnly = true)
     public List<ProductionSiteResponse> getProductionSiteList() {
+        //List<ProductionSite> productionSites = productionSiteRepository.findAll();
         List<ProductionSite> productionSites = productionSiteRepository.findAllByOrderByNameAsc();
+        
         if (productionSites.isEmpty()) {
             return List.of();
         }

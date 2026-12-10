@@ -14,15 +14,6 @@ export class AppComponent implements OnInit {
   value = signal<number | null>(null);
   loading = signal(false);
   error = signal("");
-
-
-  price = signal(10);
-  quantity = signal(1);
-  total = computed(() => this.price() * this.quantity());
-
-
-
-  message = "Pilotage des centres d'usinages";
   
   machineForm = new FormGroup({
     machineName: new FormControl("", {

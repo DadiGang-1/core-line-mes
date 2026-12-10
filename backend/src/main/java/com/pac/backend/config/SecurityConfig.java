@@ -21,6 +21,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/counter/**"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/counter/**").permitAll()
+                        .requestMatchers("/api/production-sites/**").permitAll()
                         .anyRequest().authenticated())
                 .build();
     }

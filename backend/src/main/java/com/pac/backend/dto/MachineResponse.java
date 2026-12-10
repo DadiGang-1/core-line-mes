@@ -3,8 +3,8 @@ package com.pac.backend.dto;
 public record MachineResponse(
     Long id, 
     String name,
-    MachineBatchResponse machineBatchResponse, 
-    ConversionFormatResponse conversionFormatResponse,
-    MachineDirectoryConfigResponse machineDirectoryConfigResponse,
+    MachineBatchResponse status, 
+    ConversionFormatResponse conversionFormat,
+    MachineDirectoryConfigResponse directoryConfig,
     boolean enabled
 ) {}

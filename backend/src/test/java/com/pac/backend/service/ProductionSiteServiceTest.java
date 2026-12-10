@@ -38,6 +38,7 @@ class ProductionSiteServiceTest {
         when(machine.getProductionSite()).thenReturn(siteWithMachine);
 
         when(productionSiteRepository.findAllByOrderByNameAsc())
+        //when(productionSiteRepository.findAll())
                 .thenReturn(List.of(siteWithMachine, siteWithoutMachines));
         when(machineRepository.findAllByProductionSite_IdIn(List.of(1L, 2L)))
                 .thenReturn(List.of(machine));
