@@ -1,0 +1,25 @@
+<div style="border: 1px solid black; padding: 1rem; margin-bottom: 1rem;">
+        <div>{{ site().name }} <button>Paramètre</button></div>
+        <div style="display: flex;justify-content: flex-start;">
+        @for (machine of site().machines; track machine.id) {
+                <div style="border: 1px solid black; padding: 1rem; margin: 1rem;">   
+                    {{ machine.name }} 
+                    @if (machine.enabled) {
+                        <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="10" cy="10" r="10" fill="green" opacity="0.9" />
+                        </svg>
+                    } @else {
+                        <svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="10" cy="10" r="10" fill="red" opacity="0.9" />
+                        </svg>
+                    }
+                    @if (machine.conversionFormat) {
+                        [{{ machine.conversionFormat.outputExtension }}]
+                    }
+                    @if (machine.status) {
+                        : {{ machine.status.batchNumber }}
+                    }
+                </div>
+            }
+        </div>   
+    </div>

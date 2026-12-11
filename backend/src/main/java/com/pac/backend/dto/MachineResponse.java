@@ -1,10 +1,13 @@
 package com.pac.backend.dto;
 
 public record MachineResponse(
-    Long id, 
+    Long id,
+    Long productionSiteId,
     String name,
-    MachineBatchResponse status, 
+    long initialBatchNumber,
+    MachineBatchResponse status,
     ConversionFormatResponse conversionFormat,
     MachineDirectoryConfigResponse directoryConfig,
     boolean enabled
-) {}
+) {
+}

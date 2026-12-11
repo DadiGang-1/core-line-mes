@@ -35,7 +35,6 @@ public class ProductionSiteService {
 
     @Transactional(readOnly = true)
     public List<ProductionSiteResponse> getProductionSiteList() {
-        //List<ProductionSite> productionSites = productionSiteRepository.findAll();
         List<ProductionSite> productionSites = productionSiteRepository.findAllByOrderByNameAsc();
         
         if (productionSites.isEmpty()) {
@@ -65,7 +64,9 @@ public class ProductionSiteService {
     private MachineResponse toMachineResponse(Machine machine) {
         return new MachineResponse(
                 machine.getId(),
+                machine.getProductionSite().getId(),
                 machine.getName(),
+                machine.getInitialBatchNumber(),
                 toMachineBatchResponse(machine.getMachineBatch()),
                 toConversionFormatResponse(machine.getConversionFormat()),
                 toMachineDirectoryConfigResponse(machine.getMachineDirectoryConfig()),

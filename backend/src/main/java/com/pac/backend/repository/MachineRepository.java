@@ -13,6 +13,15 @@ import com.pac.backend.entity.Machine;
 public interface MachineRepository extends JpaRepository<Machine, Long> {
 
     @EntityGraph(attributePaths = {
+        "productionSite",
+        "conversionFormat",
+        "machineBatch",
+        "machineDirectoryConfig"
+    })
+    List<Machine> findAllByOrderByNameAsc();
+
+    @EntityGraph(attributePaths = {
+        "productionSite",
         "conversionFormat",
         "machineBatch",
         "machineDirectoryConfig"

@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, signal } from "@angular/core";
+import { Component, OnInit, signal } from "@angular/core";
 import { CounterService } from "./core/services/counter.service";
 import { FormGroup, FormControl, ReactiveFormsModule, Validators, FormsModule } from "@angular/forms";
 import { ProductionSiteList } from "./production_sites/production-site-list/production-site-list";

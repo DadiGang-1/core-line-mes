@@ -4,9 +4,11 @@ import { MachineDirectoryConfig } from "./machine_directory_config.model"
 
 export interface Machine {
     id: number
+    productionSiteId: number
     name: string
-    machineBatchResponse: MachineBatch | null
-    conversionFormatResponse: ConversionFormat | null
-    machineDirectoryConfigResponse: MachineDirectoryConfig | null
+    initialBatchNumber: number
+    status: MachineBatch | null
+    conversionFormat: ConversionFormat | null
+    directoryConfig: MachineDirectoryConfig | null
     enabled: boolean
 }
