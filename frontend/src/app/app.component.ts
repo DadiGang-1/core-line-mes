@@ -1,13 +1,14 @@
 import { Component, OnInit, signal } from "@angular/core";
 import { CounterService } from "./core/services/counter.service";
 import { FormGroup, FormControl, ReactiveFormsModule, Validators, FormsModule } from "@angular/forms";
-import { ProductionSiteList } from "./production_sites/production-site-list/production-site-list";
+import { ProductionSiteList } from "./production-sites/production-site-list/production-site-list";
+import { MachineList } from "./machines/machine-list/machine-list";
 
 @Component({
   selector: "app-root",
   templateUrl: "./app.component.html",
   styleUrl: "./app.component.css",
-  imports: [ReactiveFormsModule, FormsModule, ProductionSiteList]
+  imports: [ReactiveFormsModule, FormsModule, ProductionSiteList, MachineList]
 })
 
 export class AppComponent implements OnInit {

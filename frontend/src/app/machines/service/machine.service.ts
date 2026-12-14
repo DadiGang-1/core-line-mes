@@ -1,0 +1,18 @@
+import { HttpClient } from "@angular/common/http";
+import { Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { MachineCard } from "../model/machine-card.model";
+
+@Injectable({
+    providedIn: "root",
+})
+
+export class MachineService {
+    private readonly apiUrl = "http://localhost:8080/api/machines/all";
+
+    constructor(private readonly http: HttpClient) {}
+
+    getMachineList(): Observable<MachineCard[]> {
+        return this.http.get<MachineCard[]>(this.apiUrl);
+    }
+}

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { ProductionSite } from '../production_site.model';
+import { ProductionSite } from '../production-site.model';
 
 @Component({
   imports: [],

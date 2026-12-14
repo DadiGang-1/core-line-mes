@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { ProductionSite } from "../production_site.model";
+import { ProductionSite } from "../production-site.model";
 import { Observable } from "rxjs";
 
 

@@ -27,4 +27,11 @@ public interface MachineRepository extends JpaRepository<Machine, Long> {
         "machineDirectoryConfig"
     })
     List<Machine> findAllByProductionSite_IdIn(Collection<Long> productionSiteIds);
+
+    @EntityGraph(attributePaths = {
+        "productionSite",
+        "conversionFormat",
+        "machineBatch"
+    })
+    List<Machine> findAll();
 }

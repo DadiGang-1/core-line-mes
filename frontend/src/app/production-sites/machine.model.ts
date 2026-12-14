@@ -1,6 +1,6 @@
-import { ConversionFormat } from "./conversion_format.model"
-import { MachineBatch } from "./machine_batch.model"
-import { MachineDirectoryConfig } from "./machine_directory_config.model"
+import { ConversionFormat } from "./conversion-format.model"
+import { MachineBatch } from "./machine-batch.model"
+import { MachineDirectoryConfig } from "./machine-directory-config.model"
 
 export interface Machine {
     id: number

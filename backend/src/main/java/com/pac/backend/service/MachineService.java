@@ -9,6 +9,9 @@ import com.pac.backend.dto.ConversionFormatResponse;
 import com.pac.backend.dto.MachineBatchResponse;
 import com.pac.backend.dto.MachineDirectoryConfigResponse;
 import com.pac.backend.dto.MachineResponse;
+import com.pac.backend.dto.card.BatchCardDTO;
+import com.pac.backend.dto.card.FormatCardDTO;
+import com.pac.backend.dto.card.MachineCardDTO;
 import com.pac.backend.entity.ConversionFormat;
 import com.pac.backend.entity.Machine;
 import com.pac.backend.entity.MachineBatch;
@@ -82,5 +85,45 @@ public class MachineService {
                 config.getWatchDirectory(),
                 config.getGenerationDirectory(),
                 config.isEnabled());
+    }
+
+    @Transactional(readOnly = true)
+    public List<MachineCardDTO> getAllMachine() {
+        return machineRepository.findAll()
+                .stream()
+                .map(this::toMachineCardDTO)
+                .toList();
+    }
+
+    private MachineCardDTO toMachineCardDTO(Machine machine) {
+        return new MachineCardDTO(
+                machine.getId(),
+                machine.getName(),
+                toBatchCardDTO(machine.getMachineBatch()),
+                toFormatCardDTO(machine.getConversionFormat()),
+                machine.isEnabled());
+    }
+
+    private BatchCardDTO toBatchCardDTO(MachineBatch batch) {
+        if (batch == null) {
+            return null;
+        }
+
+        return new BatchCardDTO(
+                batch.getBatchNumber(),
+                batch.getStatus().name(),
+                batch.getClosedAt());
+    }
+
+    private FormatCardDTO toFormatCardDTO(ConversionFormat format) {
+        if (format == null) {
+            return null;
+        }
+
+        return new FormatCardDTO(
+                format.getFormatKey(),
+                format.getVersion(),
+                format.getOutputExtension(),
+                format.isEnabled());
     }
 }
