@@ -1,6 +1,6 @@
 import { Component, signal, OnInit } from '@angular/core';
-import { MachineService } from '../service/machine.service';
-import { MachineCard } from '../model/machine-card.model';
+import { MachineService } from '../services/machine.service';
+import { MachineCard } from '../models/machine-card.model';
 import { MachineCard as MachineCardComponent } from '../machine-card/machine-card';
 
 @Component({

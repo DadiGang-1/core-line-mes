@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { MachineCard as MachineCardModel} from '../models/machine-card.model';
 
 @Component({
   imports: [],
@@ -7,4 +8,5 @@ import { Component } from '@angular/core';
   templateUrl: './machine-card.html',
 })
 export class MachineCard {
+  m = input.required<MachineCardModel>()
 }

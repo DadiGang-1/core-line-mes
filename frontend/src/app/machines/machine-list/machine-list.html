@@ -2,6 +2,6 @@
 
 <div>
     @for  (machine of machineList(); track machine.id) {
-        <app-machine-card />
+        <app-machine-card [m]="m"/>
     }
 </div>

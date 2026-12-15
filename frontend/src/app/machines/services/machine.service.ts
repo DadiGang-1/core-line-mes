@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { MachineCard } from "../model/machine-card.model";
+import { MachineCard } from "../models/machine-card.model";
 
 @Injectable({
     providedIn: "root",
