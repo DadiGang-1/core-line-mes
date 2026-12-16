@@ -1,7 +1,7 @@
 <p>machine-list works!</p>
 
 <div>
-    @for  (machine of machineList(); track machine.id) {
-        <app-machine-card [m]="m"/>
+    @for (machine of machines(); track machine.id) {
+        <app-machine-card [machine]="machine" />
     }
 </div>

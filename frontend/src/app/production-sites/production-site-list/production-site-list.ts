@@ -1,5 +1,5 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { ProductionSite } from '../production-site.model';
+import { ProductionSite } from '../models/production-site.model';
 import { ProductionSiteService } from '../services/production-site.service';
 import { ProductionSiteCard } from '../production-site-card/production-site-card';
 

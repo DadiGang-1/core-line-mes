@@ -1,4 +1,6 @@
-<p>machine-card works!</p>
-@for (m of m.machineList(); track m.id) {
-    {{ m.name }}
-}
+{{ machine().name }}
+Extension : {{ machine().conversionFormat?.outputExtension ?? 'Non définie' }}
+{{ machine().batch?.status }}
+{{ machine().batch?.batchNumber }}
+{{ machine().batch?.closedAt }}
+<br>

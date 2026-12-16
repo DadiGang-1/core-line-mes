@@ -12,7 +12,7 @@ export class MachineService {
 
     constructor(private readonly http: HttpClient) {}
 
-    getMachineList(): Observable<MachineCard[]> {
+    getMachineCards(): Observable<MachineCard[]> {
         return this.http.get<MachineCard[]>(this.apiUrl);
     }
 }
