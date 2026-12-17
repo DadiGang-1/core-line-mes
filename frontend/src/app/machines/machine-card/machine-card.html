@@ -1,6 +1,37 @@
-{{ machine().name }}
-Extension : {{ machine().conversionFormat?.outputExtension ?? 'Non définie' }}
-{{ machine().batch?.status }}
-{{ machine().batch?.batchNumber }}
-{{ machine().batch?.closedAt }}
-<br>
+<div style="
+border: solid 1px; 
+border-radius: 5px;
+padding: 0.5rem; 
+margin-bottom: 1rem; 
+display: flex; 
+justify-content: space-between;
+align-items: center;">
+    <div style="display: flex;">
+        <div style="margin-right: 0.5rem;">
+            @if(machine().enabled){
+                <svg width="50" height="50" xmlns="http://www.w3.org/2000/svg" style="display: block;" fill="green">
+                    <rect x="0" y="0" width="50" height="50" rx="5" ry="5" opacity="0.9" />
+                </svg>
+            } @else {
+                <svg width="50" height="50" xmlns="http://www.w3.org/2000/svg" style="display: block;">
+                    <rect x="0" y="0" width="50" height="50" rx="5" ry="5" opacity="0.9" />
+                </svg>
+            }
+        </div>
+        <div style="text-align: left; padding: 0rem; display: flex; flex-direction: column; justify-content: space-around;">
+            <p style="margin: 0rem;">{{ machine().name }} - {{ machine().batch?.status }}</p>
+            <p style="margin: 0rem;">{{ machine().batch?.batchNumber }}</p>
+            <!--Extension : {{ machine().conversionFormat?.outputExtension ?? 'Non définie' }}
+            {{ machine().batch?.closedAt }}-->
+        </div>
+    </div>
+    <div>
+        <a href="">
+            <svg width="24" height="24" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="4" r="2"/>
+                <circle cx="12" cy="12" r="2"/>
+                <circle cx="12" cy="20" r="2"/>
+            </svg>
+        </a>
+    </div>
+</div>
