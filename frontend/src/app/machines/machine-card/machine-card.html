@@ -1,3 +1,4 @@
+@let batch = machine().batch;
 <div style="
 border: solid 1px; 
 border-radius: 5px;
@@ -19,10 +20,19 @@ align-items: center;">
             }
         </div>
         <div style="text-align: left; padding: 0rem; display: flex; flex-direction: column; justify-content: space-around;">
-            <p style="margin: 0rem;">{{ machine().name }} - {{ machine().batch?.status }}</p>
-            <p style="margin: 0rem;">{{ machine().batch?.batchNumber }}</p>
-            <!--Extension : {{ machine().conversionFormat?.outputExtension ?? 'Non définie' }}
-            {{ machine().batch?.closedAt }}-->
+            <div style="display: flex; align-items: baseline;">
+                <p style="margin: 0rem; padding-right: 1rem;"><b>{{ machine().name }}</b></p>
+                @if (batch) {
+                    <app-batch-tag [batch]="batch"/>
+                }
+            </div>
+            <div style="display: flex; align-items: baseline;">
+                @if (batch) {
+                    <p style="margin: 0rem; padding-right: 1rem;">{{ machine().batch?.batchNumber }}</p>
+                    <app-closed-tag [batch]="batch"/>
+                }
+            </div>
+            <!--Extension : {{ machine().conversionFormat?.outputExtension ?? 'Non définie' }}-->
         </div>
     </div>
     <div>

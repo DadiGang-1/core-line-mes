@@ -1,0 +1,5 @@
+@if (batch().closedAt; as closedAt) {
+    <div class="date">
+        Fermé le {{ closedAt | date: "dd/MM/yyyy 'à' HH:mm" }}
+    </div>
+}
