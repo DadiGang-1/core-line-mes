@@ -1,4 +1,7 @@
-package com.pac.backend.dto.card;
+package com.pac.backend.dto.machine;
+
+import com.pac.backend.dto.card.BatchCardDTO;
+import com.pac.backend.dto.card.FormatCardDTO;
 
 public record MachineCardDTO(
     Long id,

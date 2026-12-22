@@ -26,8 +26,8 @@ public class Machine {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "production_site_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "production_site_id", nullable = true)
     private ProductionSite productionSite;
     
     @ManyToOne(fetch = FetchType.LAZY, optional = true)

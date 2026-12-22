@@ -1,9 +1,12 @@
 package com.pac.backend.service;
 
+import com.pac.backend.repository.ProductionSiteRepository;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.pac.backend.dto.ConversionFormatResponse;
 import com.pac.backend.dto.MachineBatchResponse;
@@ -11,20 +14,28 @@ import com.pac.backend.dto.MachineDirectoryConfigResponse;
 import com.pac.backend.dto.MachineResponse;
 import com.pac.backend.dto.card.BatchCardDTO;
 import com.pac.backend.dto.card.FormatCardDTO;
-import com.pac.backend.dto.card.MachineCardDTO;
+import com.pac.backend.dto.machine.MachineCardDTO;
+import com.pac.backend.dto.machine.MachineCreateRequest;
+import com.pac.backend.dto.machine.MachineDetailResponse;
 import com.pac.backend.entity.ConversionFormat;
 import com.pac.backend.entity.Machine;
 import com.pac.backend.entity.MachineBatch;
 import com.pac.backend.entity.MachineDirectoryConfig;
+import com.pac.backend.entity.ProductionSite;
+import com.pac.backend.repository.ConversionFormatRepository;
 import com.pac.backend.repository.MachineRepository;
 
 @Service
 public class MachineService {
     
+    private final ConversionFormatRepository conversionFormatRepository;
+    private final ProductionSiteRepository productionSiteRepository;
     private final MachineRepository machineRepository;
     
-    public MachineService(MachineRepository machineRepository) {
+    public MachineService(MachineRepository machineRepository, ProductionSiteRepository productionSiteRepository, ConversionFormatRepository conversionFormatRepository) {
         this.machineRepository = machineRepository;
+        this.productionSiteRepository = productionSiteRepository;
+        this.conversionFormatRepository = conversionFormatRepository;
     }
 
     @Transactional(readOnly = true)
@@ -38,7 +49,9 @@ public class MachineService {
     private MachineResponse toMachineResponse(Machine machine) {
         return new MachineResponse(
                 machine.getId(),
-                machine.getProductionSite().getId(),
+                machine.getProductionSite() == null
+                    ? null
+                    : machine.getProductionSite().getId(),
                 machine.getName(),
                 machine.getInitialBatchNumber(),
                 toMachineBatchResponse(machine.getMachineBatch()),
@@ -94,7 +107,54 @@ public class MachineService {
                 .map(this::toMachineCardDTO)
                 .toList();
     }
+    
+    @Transactional(readOnly = true)
+    public MachineDetailResponse getMachineDetail(Long id) {
+        Machine machine = machineRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Machine " + id + " introuvable"
+            )
+        );
 
+        return toMachineDetailResponse(machine);
+    }
+
+    @Transactional
+    public MachineDetailResponse createMachine(MachineCreateRequest request) {
+        ProductionSite productionSite = null;
+
+        if (request.productionSiteId() != null) {
+            productionSite = productionSiteRepository.findById(request.productionSiteId())
+                .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Site de production " + request.productionSiteId() + " introuvable"
+                ));
+        }
+
+        ConversionFormat conversionFormat = null;
+
+        if (request.conversionFormatId() != null) {
+            conversionFormat = conversionFormatRepository.findById(request.conversionFormatId())
+                .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Format de conversion " + request.conversionFormatId() + " introuvable"
+                ));
+        }
+
+        Machine machine = new Machine(
+            productionSite,
+            conversionFormat,
+            request.name(),
+            request.initialBatchNumber()
+        );
+
+        machine.setEnabled(request.enabled());
+
+        Machine saved = machineRepository.save(machine);
+        return toMachineDetailResponse(saved);
+    }
+  
     private MachineCardDTO toMachineCardDTO(Machine machine) {
         return new MachineCardDTO(
                 machine.getId(),
@@ -125,5 +185,20 @@ public class MachineService {
                 format.getVersion(),
                 format.getOutputExtension(),
                 format.isEnabled());
+    }
+
+    private MachineDetailResponse toMachineDetailResponse(Machine machine) {
+        return new MachineDetailResponse(
+            machine.getId(),
+            machine.getProductionSite() == null
+                ? null
+                : machine.getProductionSite().getId(),
+            machine.getName(),
+            machine.getInitialBatchNumber(),
+            machine.getConversionFormat() == null
+                ? null
+                : machine.getConversionFormat().getId(),
+            machine.isEnabled()
+        );
     }
 }

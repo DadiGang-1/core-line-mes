@@ -8,6 +8,26 @@ export interface MachineCard {
     enabled: boolean;
 }
 
+export interface MachineDetail {
+  id: number;
+  name: string;
+  description: string | null;
+  enabled: boolean;
+  conversionFormatId: number | null;
+  directoryConfigId: number | null;
+  batchId: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MachineEditForm {
+  name: string;
+  enabled: boolean;
+  description: string;
+  conversionFormatId: number | null;
+  directoryConfigId: number | null;
+}
+
 export interface FormatCard {
     formatKey: string;
     version: number;

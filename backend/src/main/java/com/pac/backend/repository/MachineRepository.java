@@ -34,4 +34,5 @@ public interface MachineRepository extends JpaRepository<Machine, Long> {
         "machineBatch"
     })
     List<Machine> findAll();
+
 }

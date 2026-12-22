@@ -18,7 +18,7 @@ class MachineServiceTest {
     @Test
     void returnsMachinesAsResponseDtos() {
         MachineRepository machineRepository = mock(MachineRepository.class);
-        MachineService service = new MachineService(machineRepository);
+        MachineService service = new MachineService(machineRepository, null, null);
 
         ProductionSite productionSite = mock(ProductionSite.class);
         when(productionSite.getId()).thenReturn(1L);
